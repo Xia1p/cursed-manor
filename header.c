@@ -10,31 +10,43 @@ void typewriter(char text[]){
         usleep(50000);
     }
 }
+void showMap(Player *p) {
+    char n[2][3][10] = {{"Kitchen","Garage","Bedroom"},{"Bathroom","Basement","Secret"}};
 
+    printf("\nMANSION MAP ([X] Visited | [ ] Unvisited)\n\n");
+    for (int r = 0; r < 2; r++) {
+        printf(" ");
+        for (int c = 0; c < 3; c++) {
+            printf("%s ", n[r][c]);
+            if (p->visited[r][c])
+                printf("[X]\t");
+            else
+                printf("[ ]\t");
+        }
+        printf("\n");
+    }
+}
+
+void printHeader(const char *title) {
+    printf("\n============================================\n\t\t%s\n============================================\n", title);
+}
 void lineEffect(char text[],int delay) {
     printf("%s",text);
     usleep(delay);
 }
 void displayMenu() {
-    int choice;
-    printf("\n[1] Start Game\n[2] How to play \n[3] Story");
+    printf("\n\n[1] Start Game\n[2] How to play \n[3] Story");
     printf("\n[4] View Result\n[0] Exit\n");
 }
 
 void displayStatus(Player *p) {
-
-    printf("\nPlayer:%s\tLives:%d\nKey:%d\t\tClues Found: %s\n\n",p->name,p->lives,p->bathroomKey,p->cluesFound);
+    printf("\n+------------------------------------------+\n");
+    printf("Player:%s\tLives:%d\nKey:%d\t\tClues Found: %s",p->name,p->lives,p->bathroomKey,p->cluesFound);
+    printf("\n+------------------------------------------+\n");
 }
 
 int isgameOver(Player *p) {
-    if(p->lives<=0){
-        printf("\n\tGAME OVER!");
-        return 1;
-    }
-    if(p->ending[0] != '\0') {
-        printf("\n");
-    }
-    return 0;
+    return p->lives <= 0;
 }
 int startGame(){
     int choice;
@@ -48,25 +60,24 @@ int startGame(){
 }
 
 void viewResults() {
-    char line[50];
-    char name[50],ending[50];
+    char line[120];
+    int count=0;
     FILE *fp = fopen("results.txt","r");
 
 
     if (fp == NULL) {
-        printf("\nNo results found!\n");
+        printHeader("GAME RESULTS");
+        printf("  No saved results found yet.\n");
+        printf("============================================\n");
         return;
     }
-    printf("\n===== GAME RESULTS =====\n");
-
-
-
+    printHeader("GAME RESULTS");
 
     while (fgets(line, sizeof(line), fp) != NULL) {
-        fscanf(fp, "%s", &line);
-        printf("\n%s",line);
+        count++;
+        printf("\n%d. %s",count,line);
     }
-
+    printf("\n\nTotal Results: %d\n", count);
     fclose(fp);
 
 }
@@ -84,7 +95,7 @@ void saveResult() {
 }
 int survivalRules() {
     int choice;
-    printf("\n================================\n\tFIVE SURVIVAL RULES\n================================\n");
+    printf("\n============================================\n\tFIVE SURVIVAL RULES\n============================================\n");
     typewriter("1. Never respond when something calls your name.\n");
     typewriter("2. Never look behind you when footsteps approach.\n");
     typewriter("3. Turn on your flashlight when you see a ghost.\n");
@@ -101,18 +112,18 @@ void instructions() {
     printf("\nGameplay mechanic:\n- The player can explore the Kitchen, Garage, and Bedroom in any order.\n- Each contains one riddle clue.\n- The Bathroom contains the fourth clue.\n- The four clues must be combined to solve the main riddle.\n- Solving the riddle unlocks the Basement.\n- The Secret Room can be discovered through a special clue or action.\n");
 }
 void story() {
-    printf("\n========================================\n\tTHE INVITATION\n========================================\n");
+    printHeader("THE INVITATION");
     typewriter("A mysterious magician has invited you to spend one night inside his haunted house.\nThe reward is one million pesos.You accept the challenge and enter the mansion.\n");
     lineEffect("As the door closes behind you, ",1000);
     typewriter("you hear a strange voice:\n\"Welcome. Let the game begin.\"");
     lineEffect("\nThe door locks.\nThere is no turning back...",3000);
-    printf("\n========================================\n\tYOUR NIGHTMARE BEGINS...\n========================================\n");
-
+    printHeader("YOUR NIGHTMARE BEGINS...");
 }
 int displayRooms() {
     int rooms;
-    printf("\n\tAVAILABLE ROOMS\n\n[1] Kitchen\n[2] Garage\n[3] Bedroom\n[4] Bathroom (LOCKED)\n[5] Basement (LOCKED)\n[6] Secret Room (HIDDEN)\n[0] Return to the main menu");
-    rooms=choices("\nRoom: ");
+    printHeader("AVAILABLE ROOMS");
+    printf("\n[1] Kitchen\n[2] Garage\n[3] Bedroom\n[4] Bathroom (LOCKED)\n[5] Basement (LOCKED)\n[6] Secret Room (HIDDEN)\n[0] Return to the main menu");
+    rooms=choices("\n\nRoom: ");
 
     return rooms;
 }
@@ -120,31 +131,44 @@ int displayRooms() {
 int ghost() {
 
     int ghost=rand() %5;
-    int choice;
+    int choice=0;
 
     if(ghost==1) {
-        lineEffect("A ghost clown appear! Boo!\n",100);
-        printf("[1] Turn on the Flashlight\n[2] Ignore\n");
-        choice=choices("Action:");
-        if(choice==1){
-            printf("You turned on the flashlight.\nThe ghost clown disappeared.\n");
-        }else if(choice==2) {
-            printf("You broke the one of the rules!\n");
-            p->lives--;
-            displayStatus(p);
-        }else {
-            printf("Invalid Action!");
+        lineEffect("\nA ghost clown appear! Boo!\n",100);
+
+        do{
+            printf("\n[1] Turn on the Flashlight\n[2] Ignore\n");
+            choice=choices("Action:");
+            if(choice==1){
+                printf("\nYou turned on the flashlight.The ghost clown disappeared.\n\n");
+            }else if(choice==2) {
+                printf("\nYou broke the one of the rules!\n");
+                p->lives--;
+                displayStatus(p);
+            }else {
+            printf("\nInvalid Action!\n");
         }
+        }while(choice != 1 && choice != 2);
+
     } else if(ghost==2) {
-        lineEffect("A footsteps approaching...\n",100);
-        printf("[1] Look behind\n[2] Ignore\n");
-        choice=choices("Action:");
-        if(choice==1){
-            printf("You broke the one of the rules!\n");
-            p->lives--;
-        }displayStatus(p);
+
+        lineEffect("\nA footsteps approaching...\n",100);
+        do{
+            printf("[1] Look behind\n[2] Ignore\n");
+            choice=choices("Action:");
+            if(choice==1){
+                printf("\nYou broke the one of the rules!\n");
+                p->lives--;
+                displayStatus(p);
+            }else if(choice==2) {
+                printf("\nYou keep walking without looking back. The footsteps fade away.\n");
+            }else {
+            printf("\nInvalid Action!\n");
+        }
+        }while(choice != 1 && choice != 2);
+
     } else {
-        printf("The room is quite...\n");
+        printf("\nThe room is quiet...\n");
     }
 
     return choice;
@@ -157,6 +181,7 @@ void riddle() {
 
 }
 
+
 int choices(const char *input) {
     char Input[100];
     int value;
@@ -165,7 +190,7 @@ int choices(const char *input) {
     while(1){
         printf("%s",input);
         if (fgets(Input, sizeof(Input), stdin) == NULL) {
-            return 0; /* fallback if input stream ends */
+            return 0;
         }
 
         if (sscanf(Input, "%d %c", &value, &extra)== 1) {
@@ -174,4 +199,17 @@ int choices(const char *input) {
             printf("Invalid input!\n");
         }}
     }
+void addClue(Player *p, const char *clueName) {
 
+    if (strstr(p->cluesFound, clueName) != NULL) {
+        printf("\nYou already collected the '%s' clue.\n", clueName);
+        return;
+    }
+
+    if (p->cluesFound[0] != '\0') {
+        strcat(p->cluesFound, ", ");
+    }
+    strcat(p->cluesFound, clueName);
+    printf("\n[+] New Clue Collected: %s\n", clueName);
+
+}

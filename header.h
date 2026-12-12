@@ -2,9 +2,10 @@
 #define HEADER_H
 
 typedef struct{
-    char name[50],answer[6],cluesFound[50],ending[50];
+    char name[50],answer[20],cluesFound[50],ending[50];
     int lives;
     int bathroomKey;
+    int visited[2][3];
 
 }Player;
 
@@ -20,8 +21,9 @@ typedef enum {
     SECRET_ROOM
 
 }Room;
-
+void showMap(Player *p);
 int choices(const char *input);
+void printHeader(const char *title);
 int startGame();
 void viewResults();
 void saveResult();
@@ -40,6 +42,7 @@ int garage();
 int secretRoom();
 void riddle();
 int ghost();
+void addClue(Player *p, const char *clueName);
 void typewriter(char text[]);
 void lineEffect(char text[],int delay);
 #endif // HEADER_H
