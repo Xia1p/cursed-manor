@@ -54,8 +54,7 @@ int startGame(){
     lineEffect("\nBut remember.",4000);
     typewriter("..");
     lineEffect("\nNot everyone who enters gets out.",4000);
-    printf("\n\n[1] Continue\n[0] Return to Main Menu\n");
-    choice = choices("\nChoice: ");
+    choice = choices("\n\nPress any number to continue (0 to exit): ");
     return choice;
 }
 
@@ -95,14 +94,10 @@ void saveResult() {
 }
 int survivalRules() {
     int choice;
-    printf("\n============================================\n\tFIVE SURVIVAL RULES\n============================================\n");
-    typewriter("1. Never respond when something calls your name.\n");
-    typewriter("2. Never look behind you when footsteps approach.\n");
-    typewriter("3. Turn on your flashlight when you see a ghost.\n");
-    typewriter("4. Never stay in one room for too long.\n");
-    typewriter("5. Never open a locked door without its key.");
-    printf("\n[1] I Have Read the Rules\n[0] Return to Main Menu\n");
-    choice=choices("\nChoice: ");
+    printf("\n============================================\n\tTWO SURVIVAL RULES\n============================================\n");
+    typewriter("1. Never look behind you when footsteps approach.\n");
+    typewriter("2. Turn on your flashlight when you see a ghost.\n");
+    choice=choices("\n\nPress any number to continue (0 to exit): ");
 
     return choice;
 }

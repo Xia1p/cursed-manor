@@ -50,7 +50,6 @@ int main() {
                 printf("\n========================================\n  Welcome to the haunted house %s\n========================================",p->name);
                 displayStatus(p);
                 subchoice=startGame();
-
                 if(subchoice==0){
                     free(p);
                     p = NULL;
